@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cuestionario de Estilos de Aprendizaje</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f8ff;
+      padding: 20px;
+      color: #333;
+    }
+    h1 {
+      text-align: center;
+      color: #004080;
+    }
+    .nombre-section {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .item {
+      background: #ffffff;
+      padding: 10px;
+      margin: 5px 0;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .item label {
+      display: block;
+      margin-bottom: 5px;
+    }
+    .incompleto {
+      background-color: #d0f0ff !important;
+    }
+    .resumen {
+      display: none;
+      margin-top: 20px;
+    }
+    .estilo {
+      padding: 10px;
+      border-radius: 6px;
+      margin: 5px 0;
+    }
+    .alto { background-color: #87cefa; }
+    .segundo { background-color: #90ee90; }
+    .tercero { background-color: #ffff99; }
+    .ultimo { background-color: #ff7f7f; }
+    button {
+      display: block;
+      margin: 20px auto;
+      padding: 10px 20px;
+      background-color: #004080;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #0066cc;
+    }
+  </style>
+</head>
+<body>
+  <h1>Cuestionario de Estilos de Aprendizaje</h1>
+  <div class="nombre-section">
+    <label>Nombre y Apellido (opcional):</label>
+    <input type="text" id="nombre" placeholder="Tu nombre...">
+  </div>
+
+  <div id="cuestionario"></div>
+  <button onclick="calcularEstilo()">Mostrar Resultados</button>
+
+  <div id="resumen" class="resumen">
+    <h2>Resumen de Resultados</h2>
+    <div id="activo" class="estilo">Activo: <span></span></div>
+    <div id="reflexivo" class="estilo">Reflexivo: <span></span></div>
+    <div id="teorico" class="estilo">Teórico: <span></span></div>
+    <div id="pragmatico" class="estilo">Pragmático: <span></span></div>
+  </div>
+
+  <script>
+    const items = [
+      "Tengo fama de decir lo que pienso claramente y sin rodeos.",
+      "Estoy seguro/a de lo que es bueno y lo que es malo, lo que está bien y lo que está mal.",
+      "Muchas veces actúo sin mirar las consecuencias.",
+      "Normalmente trato de resolver los problemas metódicamente y paso a paso.",
+      "Creo que los formalismos coartan y limitan la actuación libre de las personas.",
+      "Me interesa saber cuáles son los sistemas de valores de los demás y con qué criterios actúan.",
+      "Pienso que el actuar intuitivamente puede ser siempre tan válido como actuar reflexivamente.",
+      "Creo que lo más importante es que las cosas funcionen.",
+      "Procuro estar al tanto de lo que ocurre aquí y ahora.",
+      "Disfruto cuando tengo tiempo para preparar mi trabajo y realizarlo a conciencia.",
+      "Estoy a gusto siguiendo un orden en las comidas, en el estudio, haciendo ejercicio regularmente.",
+      "Cuando escucho una nueva idea enseguida comienzo a pensar cómo ponerla en práctica.",
+      "Prefiero las ideas originales y novedosas aunque no sean prácticas.",
+      "Admito y me ajusto a las normas sólo si me sirven para lograr mis objetivos.",
+      "Normalmente encajo bien con personas reflexivas, y me cuesta sintonizar con personas demasiado espontáneas, imprevisibles.",
+      "Escucho con más frecuencia que hablo.",
+      "Prefiero las cosas estructuradas a las desordenadas.",
+      "Cuando poseo cualquier información, trato de interpretarla bien antes de manifestar alguna conclusión.",
+      "Antes de hacer algo estudio con cuidado sus ventajas e inconvenientes.",
+      "Me entusiasmo con el reto de hacer algo nuevo y diferente.",
+      "Casi siempre procuro ser coherente con mis criterios y sistemas de valores. Tengo principios y los sigo.",
+      "Cuando hay una discusión no me gusta ir con rodeos.",
+      "Me disgusta implicarme afectivamente en el ambiente de la escuela. Prefiero mantener relaciones distantes.",
+      "Me gustan más las personas realistas y concretas que las teóricas.",
+      "Me cuesta ser creativo/a, romper estructuras.",
+      "Me siento a gusto con personas espontáneas y divertidas.",
+      "La mayoría de las veces expreso abiertamente cómo me siento.",
+      "Me gusta analizar y dar vueltas a las cosas.",
+      "Me molesta que la gente no se tome en serio las cosas.",
+      "Me atrae experimentar y practicar las últimas técnicas y novedades.",
+      "Soy cauteloso/a a la hora de sacar conclusiones.",
+      "Prefiero contar con el mayor número de fuentes de información. Cuantos más datos reúna para reflexionar, mejor.",
+      "Tiendo a ser perfeccionista.",
+      "Prefiero oír las opiniones de los demás antes de exponer la mía.",
+      "Me gusta afrontar la vida espontáneamente y no tener que planificar todo previamente.",
+      "En las discusiones me gusta observar cómo actúan los demás participantes.",
+      "Me siento incómodo/a con las personas calladas y demasiado analíticas.",
+      "Juzgo con frecuencia las ideas de los demás por su valor práctico.",
+      "Me agobio si me obligan a acelerar mucho el trabajo para cumplir un plazo.",
+      "En las reuniones apoyo las ideas prácticas y realistas.",
+      "Es mejor gozar del momento presente que deleitarse pensando en el pasado o en el futuro.",
+      "Me molestan las personas que siempre desean apresurar las cosas.",
+      "Aporto ideas nuevas y espontáneas en los grupos de discusión.",
+      "Pienso que son más consistentes las decisiones fundamentadas en un minucioso análisis que las basadas en la intuición.",
+      "Detecto frecuentemente la inconsistencia y puntos débiles en las argumentaciones de los demás.",
+      "Creo que es preciso saltarse las normas muchas más veces que cumplirlas.",
+      "A menudo caigo en la cuenta de otras formas mejores y más prácticas de hacer las cosas.",
+      "En conjunto hablo más que escucho.",
+      "Prefiero distanciarme de los hechos y observarlos desde otras perspectivas.",
+      "Estoy convencido/a que debe imponerse la lógica y el razonamiento.",
+      "Me gusta buscar nuevas experiencias.",
+      "Me gusta experimentar y aplicar las cosas.",
+      "Pienso que debemos llegar pronto al grano, al meollo de los temas.",
+      "Siempre trato de conseguir conclusiones e ideas claras.",
+      "Prefiero discutir cuestiones concretas y no perder el tiempo con pláticas superficiales.",
+      "Me impaciento cuando me dan explicaciones irrelevantes e incoherentes.",
+      "Compruebo antes si las cosas funcionan realmente.",
+      "Hago varios borradores antes de la redacción definitiva de un trabajo.",
+      "Soy consciente de que en las discusiones ayudo a mantener a los demás centrados en el tema, evitando divagaciones.",
+      "Observo que, con frecuencia, soy uno/a de los/as más objetivos/as y desapasionados/as en las discusiones.",
+      "Cuando algo va mal, le quito importancia y trato de hacerlo mejor.",
+      "Rechazo ideas originales y espontáneas si no las veo prácticas.",
+      "Me gusta sopesar diversas alternativas antes de tomar una decisión.",
+      "Con frecuencia miro hacia delante para prever el futuro.",
+      "En los debates y discusiones prefiero desempeñar un papel secundario antes que ser el/la líder o el/la que más participa.",
+      "Me molestan las personas que no actúan con lógica.",
+      "Me resulta incómodo tener que planificar y prever las cosas.",
+      "Creo que el fin justifica los medios en muchos casos.",
+      "Suelo reflexionar sobre los asuntos y problemas.",
+      "El trabajar a conciencia me llena de satisfacción y orgullo.",
+      "Ante los acontecimientos trato de descubrir los principios y teorías en que se basan.",
+      "Con tal de conseguir el objetivo que pretendo soy capaz de herir sentimientos ajenos.",
+      "No me importa hacer todo lo necesario para que sea efectivo mi trabajo.",
+      "Con frecuencia soy una de las personas que más anima las fiestas.",
+      "Me aburro enseguida con el trabajo metódico y minucioso.",
+      "La gente con frecuencia cree que soy poco sensible a sus sentimientos.",
+      "Suelo dejarme llevar por mis intuiciones.",
+      "Si trabajo en grupo procuro que se siga un método y un orden.",
+      "Con frecuencia me interesa averiguar lo que piensa la gente.",
+      "Esquivo los temas subjetivos, ambiguos y poco claros."
+    ];
+
+    const grupos = {
+      activo: [3,5,7,9,13,20,26,27,35,37,41,43,46,48,51,61,67,74,75,77],
+      reflexivo: [10,16,18,19,28,31,32,34,36,39,42,44,49,55,58,63,65,69,70,79],
+      teorico: [2,4,6,11,15,17,21,23,25,29,33,45,50,54,60,64,66,71,78,80],
+      pragmatico: [1,8,12,14,22,24,30,38,40,47,52,53,56,57,59,62,68,72,73,76]
+    };
+
+    const cuestionario = document.getElementById('cuestionario');
+
+    items.forEach((item, i) => {
+      const div = document.createElement('div');
+      div.className = 'item';
+      div.id = `item-${i+1}`;
+      div.innerHTML = `
+        <label>${i+1}. ${item}</label>
+        <label><input type="radio" name="p${i+1}" value="+"> +</label>
+        <label><input type="radio" name="p${i+1}" value="-"> -</label>
+      `;
+      cuestionario.appendChild(div);
+    });
+
+    function calcularEstilo() {
+      let conteo = { activo: 0, reflexivo: 0, teorico: 0, pragmatico: 0 };
+      let incompleto = null;
+
+      for (let i = 1; i <= 80; i++) {
+        const div = document.getElementById(`item-${i}`);
+        div.classList.remove('incompleto');
+        const respuesta = document.querySelector(`input[name='p${i}']:checked`);
+        if (!respuesta && incompleto === null) {
+          incompleto = i;
+        }
+        if (!respuesta) {
+          div.classList.add('incompleto');
+        }
+      }
+
+      if (incompleto !== null) {
+        document.getElementById(`item-${incompleto}`).scrollIntoView({ behavior: 'smooth' });
+        return;
+      }
+
+      for (let estilo in grupos) {
+        grupos[estilo].forEach(n => {
+          const respuesta = document.querySelector(`input[name='p${n}']:checked`);
+          if (respuesta && respuesta.value === '+') conteo[estilo]++;
+        });
+      }
+
+      const resultado = Object.entries(conteo).sort((a,b) => b[1] - a[1]);
+      document.querySelector('#activo span').textContent = conteo.activo;
+      document.querySelector('#reflexivo span').textContent = conteo.reflexivo;
+      document.querySelector('#teorico span').textContent = conteo.teorico;
+      document.querySelector('#pragmatico span').textContent = conteo.pragmatico;
+
+      document.querySelectorAll('.estilo').forEach(div => div.className = 'estilo');
+      if (resultado[0]) document.getElementById(resultado[0][0]).classList.add('alto');
+      if (resultado[1]) document.getElementById(resultado[1][0]).classList.add('segundo');
+      if (resultado[2]) document.getElementById(resultado[2][0]).classList.add('tercero');
+      if (resultado[3]) document.getElementById(resultado[3][0]).classList.add('ultimo');
+
+      document.getElementById('resumen').style.display = 'block';
+      document.getElementById('resumen').scrollIntoView({ behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>
